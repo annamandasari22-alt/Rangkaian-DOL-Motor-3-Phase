@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Rangkaian DOL Motor 3 Fasa</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; text-align: center; padding: 20px; }
+    .panel { max-width: 600px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .status-box { display: flex; justify-content: space-around; margin: 20px 0; }
+    .lamp { width: 50px; height: 50px; border-radius: 50%; margin: auto; background: #ccc; border: 3px solid #555; }
+    .lamp.run.active { background: #28a745; box-shadow: 0 0 15px #28a745; }
+    .lamp.stop.active { background: #dc3545; box-shadow: 0 0 15px #dc3545; }
+    .lamp.trip.active { background: #ffc107; box-shadow: 0 0 15px #ffc107; }
+    button { padding: 12px 20px; font-size: 16px; margin: 5px; border: none; border-radius: 6px; cursor: pointer; color: #fff; font-weight: bold; }
+    .btn-mcb { background: #007bff; }
+    .btn-start { background: #28a745; }
+    .btn-stop { background: #dc3545; }
+    .btn-trip { background: #e0a800; color: #000; }
+    .motor { margin-top: 20px; padding: 15px; border: 2px dashed #333; border-radius: 8px; }
+    .spin { display: inline-block; font-size: 40px; animation: spin 1s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h2>Panel Kontrol DOL Motor 3 Fasa</h2>
+    <p>Status MCB Utama: <strong id="mcbText">OFF</strong></p>
+
+    <div class="status-box">
+      <div><div id="lampRun" class="lamp run"></div><p>RUN (Hijau)</p></div>
+      <div><div id="lampStop" class="lamp stop"></div><p>STOP (Merah)</p></div>
+      <div><div id="lampTrip" class="lamp trip"></div><p>TRIP / TOR (Kuning)</p></div>
+    </div>
+
+    <div>
+      <button class="btn-mcb" onclick="toggleMCB()">ON/OFF MCB</button>
+      <button class="btn-start" onclick="pressStart()">START (NO)</button>
+      <button class="btn-stop" onclick="pressStop()">STOP (NC)</button>
+      <button class="btn-trip" onclick="triggerTrip()">Simulasi Overload (TOR)</button>
+    </div>
+
+    <div class="motor">
+      <h3>Motor Listrik 3 Fasa (R - S - T)</h3>
+      <div id="motorIcon" style="font-size: 40px;">⚙️</div>
+      <p id="motorStatus">Motor Berhenti (0 RPM)</p>
+    </div>
+  </div>
+
+  <script>
+    let mcbOn = false, contactorOn = false, tripped = false;
+
+    function updateUI() {
+      document.getElementById('mcbText').innerText = mcbOn ? "ON" : "OFF";
+      document.getElementById('lampRun').classList.toggle('active', mcbOn && contactorOn && !tripped);
+      document.getElementById('lampStop').classList.toggle('active', mcbOn && !contactorOn && !tripped);
+      document.getElementById('lampTrip').classList.toggle('active', mcbOn && tripped);
+
+      const icon = document.getElementById('motorIcon');
+      const status = document.getElementById('motorStatus');
+      if (mcbOn && contactorOn && !tripped) {
+        icon.classList.add('spin');
+        status.innerText = "Motor Berputar Normal (~1450 RPM)";
+      } else {
+        icon.classList.remove('spin');
+        status.innerText = tripped ? "ALARM: Thermal Overload Relay Trip!" : "Motor Berhenti (0 RPM)";
+      }
+    }
+
+    function toggleMCB() { mcbOn = !mcbOn; if (!mcbOn) { contactorOn = false; tripped = false; } updateUI(); }
+    function pressStart() { if (mcbOn && !tripped) { contactorOn = true; updateUI(); } }
+    function pressStop() { contactorOn = false; updateUI(); }
+    function triggerTrip() { if (mcbOn) { tripped = !tripped; if (tripped) contactorOn = false; updateUI(); } }
+  </script>
+</body>
+</html>
